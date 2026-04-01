@@ -1,0 +1,565 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>E-MA PARQUEADEROS DE VISITANTES</title>
+  <style>
+    :root{
+      --bg:#eef2f7; --card:#ffffff; --line:#d7dfeb; --text:#0f172a; --muted:#64748b;
+      --primary:#102a71; --primaryDark:#0b1b47; --ok:#15803d; --okDark:#0f5e2d;
+      --wa:#25D366; --waDark:#1fa855;
+    }
+    *{box-sizing:border-box}
+    body{margin:0;font-family:Arial,Helvetica,sans-serif;background:var(--bg);color:var(--text)}
+    .wrap{max-width:1180px;margin:0 auto;padding:18px}
+    .hero{background:linear-gradient(135deg,var(--primaryDark),var(--primary));color:#fff;border-radius:28px;padding:28px 26px;margin-bottom:18px}
+    .hero h1{margin:0;font-size:28px}
+    .grid{display:grid;grid-template-columns:390px 1fr;gap:18px}
+    .card{background:var(--card);border:1px solid var(--line);border-radius:24px;padding:18px}
+    .card h2{margin:0 0 14px;font-size:18px}
+    label{display:block;font-size:14px;color:var(--muted);margin:0 0 6px}
+    input,select{width:100%;padding:14px;border-radius:16px;border:1px solid #cfd8e6;font-size:15px;background:#fff;outline:none}
+    input:focus,select:focus{border-color:#8db3ff;box-shadow:0 0 0 4px rgba(59,130,246,.12)}
+    .field{margin-bottom:12px}
+    .btn{border:0;border-radius:16px;padding:14px 16px;font-size:15px;font-weight:700;cursor:pointer}
+    .btn-primary{width:100%;background:#091734;color:#fff}
+    .btn-primary:hover{background:#10224e}
+    .btn-ok{background:var(--ok);color:#fff;padding:10px 12px}
+    .btn-ok:hover{background:var(--okDark)}
+    .btn-wa{background:var(--wa);color:#fff;padding:10px 12px;text-decoration:none;display:inline-block;border-radius:14px;font-size:14px;font-weight:700}
+    .btn-wa:hover{background:var(--waDark)}
+    .toolbar{display:flex;gap:12px;justify-content:space-between;align-items:center;margin-bottom:10px}
+    .search{max-width:360px}
+    .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:14px}
+    .stat{border:1px solid var(--line);border-radius:18px;padding:12px}
+    .stat .label{font-size:13px;color:var(--muted)}
+    .stat .value{font-size:18px;font-weight:700;margin-top:6px}
+    .panel-empty{color:var(--muted);padding:24px 8px;text-align:center}
+    .list{display:grid;gap:12px}
+    .item{border:1px solid var(--line);border-radius:18px;padding:14px;background:#fff}
+    .row{display:grid;grid-template-columns:repeat(6,minmax(0,1fr)) auto;gap:12px;align-items:center}
+    .k{font-size:12px;color:var(--muted);margin-bottom:4px}
+    .v{font-size:15px;font-weight:700;word-break:break-word}
+    .sub{font-size:13px;color:var(--muted);font-weight:400}
+    .money{color:#0f5132}
+    .section{margin-top:18px}
+    .actions{display:flex;gap:8px;flex-wrap:wrap}
+    .footer-note{text-align:center;font-size:13px;color:var(--muted);margin-top:16px}
+    .export{background:#eef4ff;color:#1d4ed8;border:1px solid #c7d7ff}
+    .modal-bg{position:fixed;inset:0;background:rgba(15,23,42,.45);display:none;align-items:center;justify-content:center;padding:16px;z-index:999}
+    .modal-bg.show{display:flex}
+    .modal{max-width:620px;width:100%;background:#fff;border-radius:24px;padding:20px;border:1px solid var(--line)}
+    .modal h3{margin:0 0 8px;font-size:22px}
+    .modal p{margin:0 0 14px;color:var(--muted);line-height:1.5}
+    .receipt{background:#f8fafc;border:1px solid var(--line);border-radius:18px;padding:14px;margin:14px 0}
+    .receipt .line{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px dashed #d8e0ea}
+    .receipt .line:last-child{border-bottom:0}
+    .right{font-weight:700;text-align:right}
+    .small{font-size:13px;color:var(--muted)}
+    @media (max-width:980px){
+      .grid{grid-template-columns:1fr}
+      .stats{grid-template-columns:1fr}
+      .row{grid-template-columns:1fr 1fr}
+      .actions{grid-column:1 / -1}
+      .search{max-width:none;width:100%}
+      .toolbar{flex-direction:column;align-items:stretch}
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="hero">
+      <h1>E-MA PARQUEADEROS DE VISITANTES</h1>
+    </div>
+
+    <div class="grid">
+      <div class="card">
+        <h2>Registrar ingreso</h2>
+
+        <div class="field">
+          <label for="placa">Placa del vehículo</label>
+          <input id="placa" placeholder="Ej: ABC123">
+        </div>
+
+        <div class="field">
+          <label for="conductor">Nombre del conductor</label>
+          <input id="conductor" placeholder="Ej: Juan Pérez">
+        </div>
+
+        <div class="field">
+          <label for="telefono">Número de WhatsApp del conductor</label>
+          <input id="telefono" placeholder="Ej: 3001234567">
+        </div>
+
+        <div class="field">
+          <label for="tarifa">Tarifa por hora (COP)</label>
+          <input id="tarifa" type="number" min="0" value="5000">
+        </div>
+
+        <div class="field">
+          <label for="modoCobro">Modo de cobro</label>
+          <select id="modoCobro">
+            <option value="hora">Redondear por hora</option>
+            <option value="fraccion">Cobro por fracción</option>
+          </select>
+        </div>
+
+        <button class="btn btn-primary" id="guardarBtn">Guardar ingreso</button>
+
+        <div class="stats">
+          <div class="stat">
+            <div class="label">Vehículos activos</div>
+            <div class="value" id="activosTotal">0</div>
+          </div>
+          <div class="stat">
+            <div class="label">Registros cerrados</div>
+            <div class="value" id="cerradosTotal">0</div>
+          </div>
+          <div class="stat">
+            <div class="label">Recaudo</div>
+            <div class="value" id="recaudoTotal">$0</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="toolbar">
+          <h2 style="margin:0">Vehículos activos</h2>
+          <input id="busqueda" class="search" placeholder="Buscar por placa o conductor">
+        </div>
+        <div id="activosPanel"></div>
+      </div>
+    </div>
+
+    <div class="card section">
+      <div class="toolbar">
+        <h2 style="margin:0">Historial</h2>
+        <button id="exportarBtn" class="btn export">Exportar CSV</button>
+      </div>
+      <div id="historialPanel"></div>
+    </div>
+
+    <div class="footer-note">Se muestran solo los 50 registros más recientes en pantalla. El historial completo se conserva para exportación en CSV.</div>
+  </div>
+
+  <div class="modal-bg" id="modalBg">
+    <div class="modal">
+      <h3>Salida registrada</h3>
+      <p>Ya quedó cerrada la operación. Desde aquí puede enviar el recibo al conductor por WhatsApp.</p>
+
+      <div class="receipt" id="receiptBox"></div>
+
+      <div style="display:flex; gap:10px; flex-wrap:wrap; margin-top:12px;">
+        <a id="waLink" class="btn-wa" href="#" target="_blank" rel="noopener noreferrer">Enviar recibo por WhatsApp</a>
+        <button class="btn btn-primary" id="cerrarModalBtn" type="button" style="width:auto;padding:10px 16px;">Cerrar</button>
+      </div>
+
+      <div class="small" style="margin-top:12px;">
+        Si el número no tiene el indicativo, la app asumirá Colombia (+57).
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const STORAGE_KEY = "ema_parqueadero_final_historial50";
+
+      const placaInput = document.getElementById("placa");
+      const conductorInput = document.getElementById("conductor");
+      const telefonoInput = document.getElementById("telefono");
+      const tarifaInput = document.getElementById("tarifa");
+      const modoCobroInput = document.getElementById("modoCobro");
+      const guardarBtn = document.getElementById("guardarBtn");
+      const busquedaInput = document.getElementById("busqueda");
+      const exportarBtn = document.getElementById("exportarBtn");
+
+      const activosTotal = document.getElementById("activosTotal");
+      const cerradosTotal = document.getElementById("cerradosTotal");
+      const recaudoTotal = document.getElementById("recaudoTotal");
+      const activosPanel = document.getElementById("activosPanel");
+      const historialPanel = document.getElementById("historialPanel");
+
+      const modalBg = document.getElementById("modalBg");
+      const receiptBox = document.getElementById("receiptBox");
+      const waLink = document.getElementById("waLink");
+      const cerrarModalBtn = document.getElementById("cerrarModalBtn");
+
+      let registros = [];
+
+      function cargar() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          registros = raw ? JSON.parse(raw) : [];
+        } catch (e) {
+          registros = [];
+          console.warn("No fue posible leer el almacenamiento local.", e);
+        }
+      }
+
+      function guardar() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(registros));
+        } catch (e) {
+          console.warn("No fue posible guardar el almacenamiento local.", e);
+        }
+      }
+
+      function limpiarTexto(v) {
+        return String(v || "").trim();
+      }
+
+      function normalizarPlaca(v) {
+        return limpiarTexto(v).toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 10);
+      }
+
+      function limpiarTelefono(v) {
+        return limpiarTexto(v).replace(/\D/g, "");
+      }
+
+      function telefonoWhatsapp(v) {
+        const limpio = limpiarTelefono(v);
+        if (!limpio) return "";
+        if (limpio.startsWith("57")) return limpio;
+        return "57" + limpio;
+      }
+
+      function formatoFecha(ts) {
+        return new Intl.DateTimeFormat("es-CO", {
+          dateStyle: "short",
+          timeStyle: "short"
+        }).format(new Date(ts));
+      }
+
+      function formatoMoneda(valor) {
+        return new Intl.NumberFormat("es-CO", {
+          style: "currency",
+          currency: "COP",
+          maximumFractionDigits: 0
+        }).format(valor || 0);
+      }
+
+      function formatoDuracion(ms) {
+        const total = Math.max(0, Math.floor(ms / 1000));
+        const h = Math.floor(total / 3600);
+        const m = Math.floor((total % 3600) / 60);
+        const s = total % 60;
+        return h + "h " + m + "m " + s + "s";
+      }
+
+      function calcularCobro(ms, tarifaHora, modo) {
+        const minutos = Math.max(0, Math.ceil(ms / 60000));
+
+        if (minutos <= 60) {
+          return 0;
+        }
+
+        const minutosCobrables = minutos - 60;
+
+        if (modo === "fraccion") {
+          return Math.ceil((minutosCobrables / 60) * tarifaHora);
+        }
+
+        const horasCobrables = Math.max(1, Math.ceil(minutosCobrables / 60));
+        return horasCobrables * tarifaHora;
+      }
+
+      function construirMensaje(item) {
+        return (
+          "Cordial saludo. " +
+          "Le compartimos el recibo de parqueadero de visitantes.\n\n" +
+          "Placa: " + item.placa + "\n" +
+          "Conductor: " + item.conductor + "\n" +
+          "Ingreso: " + formatoFecha(item.entrada) + "\n" +
+          "Salida: " + formatoFecha(item.salida) + "\n" +
+          "Tiempo total: " + formatoDuracion(item.totalMs || 0) + "\n" +
+          "Beneficio aplicado: Primera hora gratis\n" +
+          "Tarifa aplicada: " + formatoMoneda(item.tarifa || 0) + "\n" +
+          "Valor pagado: " + formatoMoneda(item.valor || 0) + "\n\n" +
+          "Gracias por su visita."
+        );
+      }
+
+      function linkWhatsApp(item) {
+        const numero = telefonoWhatsapp(item.telefono || "");
+        if (!numero) return "";
+        const mensaje = encodeURIComponent(construirMensaje(item));
+        return "https://wa.me/" + numero + "?text=" + mensaje;
+      }
+
+      function mostrarModalSalida(item) {
+        receiptBox.innerHTML =
+          '<div class="line"><span>Placa</span><span class="right">' + item.placa + '</span></div>' +
+          '<div class="line"><span>Conductor</span><span class="right">' + item.conductor + '</span></div>' +
+          '<div class="line"><span>WhatsApp</span><span class="right">' + (item.telefono || "No registrado") + '</span></div>' +
+          '<div class="line"><span>Ingreso</span><span class="right">' + formatoFecha(item.entrada) + '</span></div>' +
+          '<div class="line"><span>Salida</span><span class="right">' + formatoFecha(item.salida) + '</span></div>' +
+          '<div class="line"><span>Tiempo total</span><span class="right">' + formatoDuracion(item.totalMs || 0) + '</span></div>' +
+          '<div class="line"><span>Beneficio</span><span class="right">Primera hora gratis</span></div>' +
+          '<div class="line"><span>Valor pagado</span><span class="right">' + formatoMoneda(item.valor || 0) + '</span></div>';
+
+        const link = linkWhatsApp(item);
+
+        if (link) {
+          waLink.href = link;
+          waLink.style.pointerEvents = "auto";
+          waLink.style.opacity = "1";
+          waLink.textContent = "Enviar recibo por WhatsApp";
+        } else {
+          waLink.href = "#";
+          waLink.style.pointerEvents = "none";
+          waLink.style.opacity = "0.6";
+          waLink.textContent = "No hay número de WhatsApp";
+        }
+
+        modalBg.classList.add("show");
+      }
+
+      function cerrarModal() {
+        modalBg.classList.remove("show");
+      }
+
+      function registrarIngreso() {
+        const placa = normalizarPlaca(placaInput.value);
+        const conductor = limpiarTexto(conductorInput.value);
+        const telefono = limpiarTelefono(telefonoInput.value);
+        const tarifa = Number(tarifaInput.value || 0);
+        const modo = modoCobroInput.value;
+
+        if (!placa || !conductor) {
+          alert("Por favor complete la placa y el nombre del conductor.");
+          return;
+        }
+
+        const existe = registros.some(function (r) {
+          return r.activo && r.placa === placa;
+        });
+
+        if (existe) {
+          alert("Esa placa ya aparece registrada como activa.");
+          return;
+        }
+
+        registros.unshift({
+          id: "id_" + Date.now() + "_" + Math.floor(Math.random() * 100000),
+          placa: placa,
+          conductor: conductor,
+          telefono: telefono,
+          entrada: Date.now(),
+          salida: null,
+          totalMs: null,
+          valor: null,
+          tarifa: tarifa,
+          modo: modo,
+          activo: true
+        });
+
+        guardar();
+        placaInput.value = "";
+        conductorInput.value = "";
+        telefonoInput.value = "";
+        render();
+      }
+
+      function registrarSalida(id) {
+        let registroCerrado = null;
+
+        registros = registros.map(function (r) {
+          if (r.id !== id || !r.activo) return r;
+
+          const salida = Date.now();
+          const totalMs = salida - r.entrada;
+          const valor = calcularCobro(totalMs, Number(r.tarifa || 0), r.modo || "hora");
+
+          registroCerrado = {
+            id: r.id,
+            placa: r.placa,
+            conductor: r.conductor,
+            telefono: r.telefono,
+            entrada: r.entrada,
+            salida: salida,
+            totalMs: totalMs,
+            valor: valor,
+            tarifa: r.tarifa,
+            modo: r.modo,
+            activo: false
+          };
+
+          return registroCerrado;
+        });
+
+        guardar();
+        render();
+
+        if (registroCerrado) {
+          mostrarModalSalida(registroCerrado);
+        }
+      }
+
+      function crearBloqueActivo(item) {
+        const transcurrido = Date.now() - item.entrada;
+        const valorActual = calcularCobro(transcurrido, Number(item.tarifa || 0), item.modo || "hora");
+
+        const div = document.createElement("div");
+        div.className = "item";
+
+        div.innerHTML =
+          '<div class="row">' +
+            '<div><div class="k">Placa</div><div class="v">' + item.placa + '</div></div>' +
+            '<div><div class="k">Conductor</div><div class="v">' + item.conductor + '</div></div>' +
+            '<div><div class="k">WhatsApp</div><div class="v">' + (item.telefono || "No registrado") + '</div></div>' +
+            '<div><div class="k">Ingreso</div><div class="v">' + formatoFecha(item.entrada) + '</div></div>' +
+            '<div><div class="k">Tiempo</div><div class="v">' + formatoDuracion(transcurrido) + '</div></div>' +
+            '<div><div class="k">Valor actual</div><div class="v money">' + formatoMoneda(valorActual) + '<div class="sub">Tarifa: ' + formatoMoneda(item.tarifa) + '</div></div></div>' +
+            '<div class="actions"><button class="btn btn-ok">Registrar salida</button></div>' +
+          '</div>';
+
+        div.querySelector(".btn-ok").addEventListener("click", function () {
+          registrarSalida(item.id);
+        });
+
+        return div;
+      }
+
+      function crearBloqueHistorial(item) {
+        const div = document.createElement("div");
+        div.className = "item";
+
+        const link = linkWhatsApp(item);
+        const whatsappBtn = link
+          ? '<a class="btn-wa" href="' + link + '" target="_blank" rel="noopener noreferrer">Reenviar recibo</a>'
+          : '<span class="small">Sin número de WhatsApp</span>';
+
+        div.innerHTML =
+          '<div class="row">' +
+            '<div><div class="k">Placa</div><div class="v">' + item.placa + '</div></div>' +
+            '<div><div class="k">Conductor</div><div class="v">' + item.conductor + '</div></div>' +
+            '<div><div class="k">WhatsApp</div><div class="v">' + (item.telefono || "No registrado") + '</div></div>' +
+            '<div><div class="k">Ingreso</div><div class="v">' + formatoFecha(item.entrada) + '</div></div>' +
+            '<div><div class="k">Salida</div><div class="v">' + formatoFecha(item.salida) + '</div></div>' +
+            '<div><div class="k">Valor</div><div class="v money">' + formatoMoneda(item.valor || 0) + '<div class="sub">' + formatoDuracion(item.totalMs || 0) + '</div></div></div>' +
+            '<div class="actions">' + whatsappBtn + '</div>' +
+          '</div>';
+
+        return div;
+      }
+
+      function render() {
+        const termino = limpiarTexto(busquedaInput.value).toLowerCase();
+
+        const activos = registros.filter(function (r) {
+          if (!r.activo) return false;
+          if (!termino) return true;
+          return r.placa.toLowerCase().indexOf(termino) >= 0 || r.conductor.toLowerCase().indexOf(termino) >= 0;
+        });
+
+        const historial = registros.filter(function (r) {
+          return !r.activo;
+        });
+
+        const historialVisible = historial.slice(0, 50);
+
+        const recaudo = historial.reduce(function (sum, r) {
+          return sum + Number(r.valor || 0);
+        }, 0);
+
+        activosTotal.textContent = String(activos.length);
+        cerradosTotal.textContent = String(historial.length);
+        recaudoTotal.textContent = formatoMoneda(recaudo);
+
+        activosPanel.innerHTML = "";
+        historialPanel.innerHTML = "";
+
+        if (!activos.length) {
+          activosPanel.innerHTML = '<div class="panel-empty">No hay vehículos activos en este momento.</div>';
+        } else {
+          const listaActivos = document.createElement("div");
+          listaActivos.className = "list";
+          activos.forEach(function (item) {
+            listaActivos.appendChild(crearBloqueActivo(item));
+          });
+          activosPanel.appendChild(listaActivos);
+        }
+
+        if (!historial.length) {
+          historialPanel.innerHTML = '<div class="panel-empty">Aún no hay registros finalizados.</div>';
+        } else {
+          const aviso = document.createElement("div");
+          aviso.className = "small";
+          aviso.style.marginBottom = "12px";
+          aviso.textContent = "Se muestran solo los 50 registros más recientes. El resto queda disponible al exportar el archivo CSV.";
+
+          const listaHistorial = document.createElement("div");
+          listaHistorial.className = "list";
+          historialVisible.forEach(function (item) {
+            listaHistorial.appendChild(crearBloqueHistorial(item));
+          });
+
+          historialPanel.appendChild(aviso);
+          historialPanel.appendChild(listaHistorial);
+        }
+      }
+
+      function exportarCSV() {
+        if (!registros.length) {
+          alert("No hay registros para exportar.");
+          return;
+        }
+
+        const filas = [
+          ["Placa","Conductor","WhatsApp","Hora de ingreso","Hora de salida","Tiempo total","Valor","Tarifa","Modo","Estado"]
+        ];
+
+        registros.forEach(function (r) {
+          filas.push([
+            r.placa,
+            r.conductor,
+            r.telefono || "",
+            r.entrada ? formatoFecha(r.entrada) : "",
+            r.salida ? formatoFecha(r.salida) : "",
+            r.totalMs ? formatoDuracion(r.totalMs) : "",
+            r.valor || 0,
+            r.tarifa || 0,
+            r.modo || "",
+            r.activo ? "Activo" : "Finalizado"
+          ]);
+        });
+
+        const csv = filas.map(function (fila) {
+          return fila.map(function (c) {
+            return '"' + String(c).replace(/"/g, '""') + '"';
+          }).join(",");
+        }).join("\n");
+
+        const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = "historico_parqueadero_visitantes.csv";
+        a.click();
+        URL.revokeObjectURL(url);
+      }
+
+      placaInput.addEventListener("input", function () {
+        placaInput.value = normalizarPlaca(placaInput.value);
+      });
+
+      telefonoInput.addEventListener("input", function () {
+        telefonoInput.value = limpiarTelefono(telefonoInput.value);
+      });
+
+      guardarBtn.addEventListener("click", registrarIngreso);
+      busquedaInput.addEventListener("input", render);
+      exportarBtn.addEventListener("click", exportarCSV);
+      cerrarModalBtn.addEventListener("click", cerrarModal);
+      modalBg.addEventListener("click", function (e) {
+        if (e.target === modalBg) cerrarModal();
+      });
+
+      cargar();
+      render();
+      setInterval(render, 1000);
+    })();
+  </script>
+</body>
+</html>
